@@ -1,0 +1,16 @@
+# Phiên bản đã dùng khi chạy thực nghiệm (CPU). Model .pkl phụ thuộc phiên bản scikit-learn/xgboost.
+fastapi==0.166.0
+uvicorn==0.56.0
+httpx==0.29.0
+pydantic==2.14.4
+scikit-learn==1.9.1
+scipy==1.18.1
+numpy==2.5.4
+pandas==3.0.6
+xgboost==3.4.1
+streamlit==1.68.0
+
+# Chỉ cần khi bật Tầng 2 PhoBERT (chưa chạy trong sandbox):
+# torch
+# transformers==4.40.2
+# pyvi

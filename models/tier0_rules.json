@@ -1,0 +1,35 @@
+{
+ "rules": {
+  "lồn": "HATE",
+  "cặc": "HATE",
+  "loz": "HATE"
+ },
+ "min_n": 20,
+ "min_precision": 0.95,
+ "eval": [
+  {
+   "bo": "ViHSD Val",
+   "n": 2424,
+   "hits": 27,
+   "precision": 0.9629629629629629,
+   "coverage": 0.06175771971496437,
+   "clean_hit": 1
+  },
+  {
+   "bo": "ViHSD Test",
+   "n": 6060,
+   "hits": 63,
+   "precision": 0.9365079365079365,
+   "coverage": 0.055503292568203196,
+   "clean_hit": 4
+  },
+  {
+   "bo": "ViCTSD (10k)",
+   "n": 10000,
+   "hits": 0,
+   "precision": 0.0,
+   "coverage": 0.0,
+   "clean_hit": 0
+  }
+ ]
+}
