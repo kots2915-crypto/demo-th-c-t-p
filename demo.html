@@ -65,6 +65,7 @@
   <div id="keybar">
     <div class="r">
       <input id="key" type="password" autocomplete="off" placeholder="Nhập khóa API (X-API-Key)" aria-label="Khóa API">
+      <button class="iconbtn" id="keyshow" type="button" aria-pressed="false" aria-label="Hiện khóa">Hiện</button>
       <button class="iconbtn" id="keysave" type="button">Lưu</button>
     </div>
     <div class="hint">Khóa chỉ lưu trong trình duyệt của bạn, không nằm trong mã nguồn của trang.</div>
@@ -140,6 +141,13 @@
   }
   if (!$("key").value) toggleKey(true);
   $("keybtn").addEventListener("click", function () { toggleKey(); });
+  $("keyshow").addEventListener("click", function () {
+    var show = $("key").type === "password";
+    $("key").type = show ? "text" : "password";
+    $("keyshow").textContent = show ? "Ẩn" : "Hiện";
+    $("keyshow").setAttribute("aria-pressed", String(show));
+    $("keyshow").setAttribute("aria-label", show ? "Ẩn khóa" : "Hiện khóa");
+  });
   $("keysave").addEventListener("click", function () {
     var k = $("key").value.trim(); if (!k) return;
     store("demo_key", k); toggleKey(false); say("Đã lưu khóa. Bạn có thể gửi nội dung để kiểm tra.");
