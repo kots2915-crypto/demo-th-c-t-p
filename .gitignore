@@ -5,3 +5,8 @@ logs.db
 urls_clean.csv
 *.zip
 *.safetensors
+
+# file thu rieng tren may (co duong dan cua may)
+test_phobert.py
+compare_phobert.py
+bench_moderate.py

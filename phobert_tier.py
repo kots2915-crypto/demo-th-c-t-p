@@ -8,7 +8,8 @@ class PhoBertTier:
         self.torch, self.vt = torch, ViTokenizer
         self.max_len = int(max_len or os.environ.get("PHOBERT_MAX_LEN", 256))
         torch.set_num_threads(int(os.environ.get("TORCH_THREADS", 4)))
-        self.tok = AutoTokenizer.from_pretrained("vinai/phobert-base", use_fast=False)
+        tok_src = model_dir if os.path.exists(os.path.join(model_dir, "tokenizer_config.json")) else "vinai/phobert-base"
+        self.tok = AutoTokenizer.from_pretrained(tok_src, use_fast=False)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval()
         self.id2label = {int(k): v for k, v in self.model.config.id2label.items()}
     def proba(self, text):

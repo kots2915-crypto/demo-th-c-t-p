@@ -1,0 +1,5 @@
+﻿# Chi can khi bat Tang 2 PhoBERT (KHONG cai tren Render free - thieu bo nho).
+# Cai torch ban CPU truoc:  pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+# Sau do:                   pip install -r requirements-phobert.txt
+transformers==5.27.1
+pyvi==0.1.1

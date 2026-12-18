@@ -19,9 +19,9 @@ HERE = Path(__file__).parent
 _f = lambda k, d: float(os.environ.get(k, d))
 
 class Config:
-    T_FLAG = _f("T_FLAG", 0.5); T_BLOCK = _f("T_BLOCK", 0.9)          # ngưỡng khởi đầu của đề
-    ESC_LOW = _f("ESC_LOW", 0.3); ESC_HIGH = _f("ESC_HIGH", 0.9)      # dải "chưa chắc" của Tầng 1 -> gọi PhoBERT
-    TIER0_SCORE = 0.95
+    T_FLAG = _f("T_FLAG", 0.20); T_BLOCK = _f("T_BLOCK", 0.98)  # chốt từ Validation (phương án B')          # ngưỡng khởi đầu của đề
+    ESC_LOW = _f("ESC_LOW", 0.20); ESC_HIGH = _f("ESC_HIGH", 0.90)      # dải "chưa chắc" của Tầng 1 -> gọi PhoBERT
+    TIER0_SCORE = 1.0
     FAIL_MODE = os.environ.get("FAIL_MODE", "flag")                   # allow|flag|block khi nhánh lỗi — CHƯA CHỐT
     UNRESOLVED_SHORTLINK = os.environ.get("UNRESOLVED_SHORTLINK", "flag")
     RESOLVE_TIMEOUT = _f("RESOLVE_TIMEOUT", 2.0); MAX_REDIRECTS = int(_f("MAX_REDIRECTS", 3))
