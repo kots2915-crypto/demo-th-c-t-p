@@ -50,3 +50,12 @@ def review(status: str = "pending"): return {"items": logs_db.review_list(status
 def review_resolve(rid: int, req: ReviewReq):
     if not logs_db.review_resolve(rid, req.decision): raise HTTPException(404, "Không có mục chờ duyệt này")
     return {"ok": True}
+
+
+# ---- Trang demo (chi la giao dien, can X-API-Key de goi /moderate) ----
+from pathlib import Path as _Path
+from fastapi.responses import FileResponse as _FileResponse
+
+@app.get("/demo", include_in_schema=False)
+def demo_page():
+    return _FileResponse(_Path(__file__).parent / "demo.html")

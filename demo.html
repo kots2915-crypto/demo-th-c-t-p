@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo kiểm duyệt nội dung</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e3e6ec;
+    --ok: #137a3f; --ok-bg: #e6f5ec; --flag: #9a6700; --flag-bg: #fff4d6; --block: #b42318; --block-bg: #fde8e6;
+    --accent: #2f5bea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --card: #1b2029; --text: #e8ebf2; --muted: #98a2b3; --line: #2b3240;
+      --ok: #5fd28a; --ok-bg: #12301f; --flag: #f2c14e; --flag-bg: #3a2f10; --block: #ff8a80; --block-bg: #3d1715;
+      --accent: #7c9cff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea, input { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 10px 18px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .hint { color: var(--muted); font-size: .875rem; }
+  #result { display: none; }
+  .badge { display: inline-block; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .allow { background: var(--ok-bg); color: var(--ok); }
+  .flag { background: var(--flag-bg); color: var(--flag); }
+  .block { background: var(--block-bg); color: var(--block); }
+  .expl { margin: 10px 0 0; }
+  ul { margin: 10px 0 0; padding-left: 20px; }
+  .meta { color: var(--muted); font-size: .875rem; margin-top: 10px; }
+  .err { color: var(--block); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo kiểm duyệt nội dung</h1>
+  <p class="sub">Nhập một bình luận (có thể kèm link). Hệ thống trả về: cho qua, gắn cờ chờ người duyệt, hoặc chặn.</p>
+
+  <div class="card">
+    <label for="key">Khóa API (X-API-Key)</label>
+    <input id="key" type="password" autocomplete="off" placeholder="Nhập khóa do người triển khai cung cấp">
+    <div class="hint" style="margin-top:6px">Khóa chỉ lưu trong trình duyệt của bạn, không nằm trong mã nguồn của trang.</div>
+  </div>
+
+  <div class="card">
+    <label for="content">Bình luận hoặc link cần kiểm tra</label>
+    <textarea id="content" placeholder="Ví dụ: Hôm nay trời đẹp quá, cảm ơn mọi người"></textarea>
+    <div class="row">
+      <button class="primary" id="go">Kiểm duyệt</button>
+      <span class="hint">Mẫu thử:</span>
+      <button data-ex="Hôm nay trời đẹp quá, cảm ơn mọi người">Bình luận sạch</button>
+      <button data-ex="Thằng xamlol. M k dùng hay dùng thì t care à">Bình luận xúc phạm</button>
+      <button data-ex="xem tại http://03418f6.netsolhost.com/">Link trong danh sách chặn</button>
+    </div>
+    <div class="hint" style="margin-top:10px">Lần gọi đầu có thể mất khoảng một phút vì máy chủ miễn phí đang "thức dậy".</div>
+  </div>
+
+  <div class="card" id="result" aria-live="polite">
+    <span class="badge" id="badge"></span>
+    <p class="expl" id="expl"></p>
+    <ul id="reasons"></ul>
+    <div class="meta" id="meta"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var EXPLAIN = {
+    allow: ["Cho qua", "Không phát hiện vấn đề, nội dung được đăng bình thường."],
+    flag: ["Gắn cờ", "Hệ thống chưa chắc chắn, nội dung được giữ lại để người kiểm duyệt xem xét."],
+    block: ["Chặn", "Hệ thống đủ tin chắc nội dung vi phạm nên chặn ngay."]
+  };
+  var LABELS = {
+    HATE: "Ngôn từ thù ghét", OFFENSIVE: "Ngôn từ xúc phạm", blocklist: "Tên miền nằm trong danh sách chặn",
+    phishing: "Link lừa đảo (phishing)", malware: "Link chứa mã độc (malware)", defacement: "Trang web bị can thiệp (defacement)",
+    unresolved_shortlink: "Link rút gọn chưa giải mã được", benign: "Link bình thường", ERROR: "Lỗi khi xử lý nhánh này"
+  };
+  var TYPES = { text: "Chữ", link: "Link" };
+
+  try { $("key").value = localStorage.getItem("demo_key") || ""; } catch (e) {}
+
+  document.querySelectorAll("button[data-ex]").forEach(function (b) {
+    b.addEventListener("click", function () { $("content").value = b.getAttribute("data-ex"); $("content").focus(); });
+  });
+
+  function show(action, reasons, meta, isErr) {
+    var box = $("result"); box.style.display = "block";
+    var badge = $("badge"); var ex = EXPLAIN[action];
+    badge.className = "badge " + (isErr ? "block" : action);
+    badge.textContent = isErr ? "Lỗi" : ex[0];
+    $("expl").textContent = isErr ? meta : ex[1];
+    $("expl").className = "expl" + (isErr ? " err" : "");
+    var ul = $("reasons"); ul.innerHTML = "";
+    (reasons || []).forEach(function (r) {
+      var li = document.createElement("li");
+      li.textContent = (TYPES[r.type] || r.type) + ": " + (LABELS[r.label] || r.label) + " (điểm " + Number(r.score).toFixed(3) + ")";
+      ul.appendChild(li);
+    });
+    $("meta").textContent = isErr ? "" : meta;
+  }
+
+  $("go").addEventListener("click", function () {
+    var content = $("content").value.trim(), key = $("key").value.trim();
+    if (!key) { show(null, [], "Bạn chưa nhập khóa API.", true); return; }
+    if (!content) { show(null, [], "Bạn chưa nhập nội dung cần kiểm tra.", true); return; }
+    try { localStorage.setItem("demo_key", key); } catch (e) {}
+    var btn = $("go"); btn.disabled = true; btn.textContent = "Đang kiểm tra...";
+    var ctl = new AbortController(); var timer = setTimeout(function () { ctl.abort(); }, 90000);
+    fetch("/moderate", {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", "X-API-Key": key },
+      body: JSON.stringify({ user_id: "demo-web", content: content, context: "comment" })
+    }).then(function (res) {
+      if (res.status === 401) throw new Error("Khóa API sai hoặc thiếu.");
+      if (res.status === 422) throw new Error("Nội dung không hợp lệ (để trống hoặc dài quá 5000 ký tự).");
+      if (!res.ok) throw new Error("Máy chủ trả lỗi " + res.status + ".");
+      return res.json();
+    }).then(function (d) {
+      show(d.action, d.reasons, "Thời gian xử lý trên máy chủ: " + d.latency_ms + " ms", false);
+    }).catch(function (e) {
+      show(null, [], e.name === "AbortError" ? "Quá thời gian chờ, hãy thử lại." : (e.message || "Không kết nối được máy chủ."), true);
+    }).then(function () { clearTimeout(timer); btn.disabled = false; btn.textContent = "Kiểm duyệt"; });
+  });
+})();
+</script>
+</body>
+</html>
